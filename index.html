@@ -1,0 +1,43 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07152d">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Weihnachtsstern</title>
+<link rel="icon" href="stern.svg" type="image/svg+xml">
+<link rel="stylesheet" href="nacht.css">
+<script src="nacht.js" defer></script>
+<script src="film.js" defer></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+ <div class="star" aria-hidden="true"><img src="stern.svg" alt=""></div>
+ <h1 lang="pt"><img src="natal.svg" alt="Feliz Natal,"><img src="amores.svg" alt="meus amores!"></h1>
+ <section id="welcome" aria-label="Weihnachtsgruß">
+  <p id="message" aria-live="polite">Einen kleinen Moment …</p>
+  <p id="wish" hidden></p>
+  <p id="signature" hidden></p>
+  <noscript>Bitte aktiviere JavaScript, um den Film auf diesem Gerät zu öffnen.</noscript>
+ </section>
+ <div id="actions" hidden>
+  <button type="button" id="start"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M2 2Q2 0 4 1L15 8Q16.5 9 15 10L4 17Q2 18 2 16Z"/></svg><span>Wenn du bereit bist</span></button>
+  <div class="meta">7:21 Min. <span>·</span> 61 MB</div>
+ </div>
+ <section id="waiting" hidden aria-label="Ladevorgang">
+  <p role="status" id="progressText">Film wird geladen …</p>
+  <progress id="progress" max="100" value="0"></progress>
+  <button id="cancel" class="link">Abbrechen</button>
+ </section>
+ <p id="error" role="alert" hidden></p>
+ <section id="screen" hidden aria-label="Weihnachtsfilm">
+  <video id="video" aria-label="Weihnachtsfilm" controls playsinline preload="auto"></video>
+  <p id="tap" hidden>Tippe auf das Video, um den Film zu starten.</p>
+  <div class="controls"><button id="back" class="link">Zurück zum Stern</button><a id="download" download="Weihnachtsstern.mp4">Film speichern</a></div>
+ </section>
+</main>
+</body></html>
