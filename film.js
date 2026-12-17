@@ -30,10 +30,12 @@
    failure(e.name==='OperationError'?'Dieser Schlüssel passt nicht. Bitte scanne die Karte erneut.':'Der Gruß konnte nicht geladen werden. Bitte prüfe deine Verbindung und lade die Seite erneut.');
    return;
  }
+ // Auch der bereits verschlüsselte Gruß ohne eigenes opening bleibt gültig.
+ el('opening').textContent=info.opening || 'Ich habe euch ein paar Erinnerungen zu Weihnachten eingepackt.';
  el('message').textContent=info.notice;
  el('wish').textContent=info.closing;
  el('signature').textContent=info.signature;
- for (const id of ['wish','signature','actions']) el(id).hidden=false;
+ for (const id of ['opening','wish','signature','actions']) el(id).hidden=false;
  function loading(on) {
    el('waiting').hidden=!on;
    el('actions').hidden=on;

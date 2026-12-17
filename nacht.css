@@ -12,6 +12,7 @@ h1{margin:0 auto clamp(13px,2.4vh,30px);display:flex;justify-content:center;alig
 h1 img:first-child{width:45%}h1 img:last-child{width:53.4%}
 p{margin:0 auto;max-width:435px;text-wrap:pretty}
 #welcome{font-size:clamp(16px,1.9vh,18px);line-height:1.55;text-shadow:0 1px 5px #07142f}
+#opening{margin-bottom:12px}
 #wish{margin-top:12px}
 #signature{font-family:Georgia,"Times New Roman",serif;color:#f8d69c;font-style:italic;font-size:1.26em;margin:15px auto 23px}
 #start{padding:16px 31px;gap:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1px solid #fff2ca;border-radius:100px;font:600 16px/1.2 system-ui;background:linear-gradient(125deg,#fff1ce,#eac382);box-shadow:0 6px 26px #0003,0 0 23px #ffdb9826;color:#17233a;transition:box-shadow .3s ease}
