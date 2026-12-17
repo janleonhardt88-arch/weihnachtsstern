@@ -26,7 +26,7 @@
   <noscript>Bitte aktiviere JavaScript, um den Film auf diesem Gerät zu öffnen.</noscript>
  </section>
  <div id="actions" hidden>
-  <button type="button" id="start"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M2 2Q2 0 4 1L15 8Q16.5 9 15 10L4 17Q2 18 2 16Z"/></svg><span>Wenn du bereit bist</span></button>
+  <button type="button" id="start"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path fill="currentColor" d="M2 2Q2 0 4 1L15 8Q16.5 9 15 10L4 17Q2 18 2 16Z"/></svg><span id="startLabel">Wenn du bereit bist</span></button>
   <div class="meta">7:21 Min. <span>·</span> 61 MB</div>
  </div>
  <section id="waiting" hidden aria-label="Ladevorgang">
@@ -35,6 +35,7 @@
   <button id="cancel" class="link">Abbrechen</button>
  </section>
  <p id="error" role="alert" hidden></p>
+ <button type="button" id="retry" class="link" hidden>Noch einmal versuchen</button>
  <section id="screen" hidden aria-label="Weihnachtsfilm">
   <video id="video" aria-label="Weihnachtsfilm" controls playsinline preload="auto"></video>
   <p id="tap" hidden>Tippe auf das Video, um den Film zu starten.</p>

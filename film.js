@@ -2,6 +2,7 @@
 (async () => {
  const el = id => document.getElementById(id);
  const video = el('video');
+ const confirmAfterMs = 8000;
  let key, info, objectURL, active;
  const base = new URL('./', location.href);
  const fragment = location.hash.slice(1);
@@ -20,22 +21,33 @@
    const bytes = new Uint8Array(await response.arrayBuffer());
    return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:new TextEncoder().encode(label)},key,bytes.subarray(12));
  }
- try {
-   const raw = Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0));
-   key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-   raw.fill(0);
-   info = JSON.parse(new TextDecoder().decode(await openPart('gruss.bin','gruss/1')));
-   if (!info.parts.length || !info.parts.every(p=>/^[0-9a-f]{32}\.bin$/.test(p))) throw new Error('Format');
- } catch(e) {
-   failure(e.name==='OperationError'?'Dieser Schlüssel passt nicht. Bitte scanne die Karte erneut.':'Der Gruß konnte nicht geladen werden. Bitte prüfe deine Verbindung und lade die Seite erneut.');
-   return;
+ function offerRetry(action) {
+   el('retry').onclick=action;
+   el('retry').hidden=false;
+   el('retry').focus();
  }
- // Auch der bereits verschlüsselte Gruß ohne eigenes opening bleibt gültig.
- el('opening').textContent=info.opening || 'Ich habe euch ein paar Erinnerungen zu Weihnachten eingepackt.';
- el('message').textContent=info.notice;
- el('wish').textContent=info.closing;
- el('signature').textContent=info.signature;
- for (const id of ['opening','wish','signature','actions']) el(id).hidden=false;
+ async function greeting() {
+   el('retry').hidden=true;
+   el('message').textContent='Einen kleinen Moment …';
+   try {
+     const raw = Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0));
+     key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+     raw.fill(0);
+     info = JSON.parse(new TextDecoder().decode(await openPart('gruss.bin','gruss/1')));
+     if (!info.parts.length || !info.parts.every(p=>/^[0-9a-f]{32}\.bin$/.test(p))) throw new Error('Format');
+   } catch(e) {
+     if(e.name==='OperationError') return failure('Dieser Schlüssel passt nicht. Bitte scanne die Karte erneut.');
+     failure('Der Gruß konnte nicht geladen werden. Bitte prüfe deine Verbindung.');
+     offerRetry(greeting);
+     return;
+   }
+   // Auch der bereits verschlüsselte Gruß ohne eigenes opening bleibt gültig.
+   el('opening').textContent=info.opening || 'Ich habe euch ein paar Erinnerungen zu Weihnachten eingepackt.';
+   el('message').textContent=info.notice;
+   el('wish').textContent=info.closing;
+   el('signature').textContent=info.signature;
+   for (const id of ['opening','wish','signature','actions']) el(id).hidden=false;
+ }
  function loading(on) {
    el('waiting').hidden=!on;
    el('actions').hidden=on;
@@ -51,6 +63,7 @@
    document.body.classList.remove('playing');
    el('screen').hidden=true;
    el('welcome').hidden=false;
+   el('startLabel').textContent=video.ended?'Noch einmal ansehen':'Film fortsetzen';
    loading(false);
    el('start').focus({preventScroll:true});
  }
@@ -59,14 +72,16 @@
    el('progress').value=percent;
    el('progressText').textContent='Film wird geladen … '+percent+' %';
  }
- el('start').onclick=async () => {
+ async function start() {
    if (active) return;
    if (objectURL) {
      if (video.ended) video.currentTime=0;
      showFilm();return;
    }
    const ctl = new AbortController();
+   const started=performance.now();
    active=ctl;
+   el('retry').hidden=true;
    el('error').hidden=true;
    loading(true);progress(0);
    let count=0,next=0;
@@ -87,19 +102,27 @@
      objectURL=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
      video.src=objectURL;
      el('download').href=objectURL;
-     showFilm();
+     if(performance.now()-started>=confirmAfterMs || document.hidden){
+       loading(false);
+       el('startLabel').textContent='Film starten';
+       el('start').focus();
+     }else showFilm();
    }catch(e){
      if(ctl.signal.aborted)return;
-     ctl.abort();loading(false);
-     el('error').textContent='Der Film konnte nicht vollständig geladen werden. Bitte prüfe deine Verbindung und versuche es noch einmal.';
+     ctl.abort();
+     el('waiting').hidden=true;
+     el('error').textContent='Der Film konnte nicht vollständig geladen werden. Bitte prüfe deine Verbindung.';
      el('error').hidden=false;
+     offerRetry(start);
    }finally{
      if(active===ctl)active=null;
    }
- };
+ }
+ el('start').onclick=start;
  el('cancel').onclick=()=>{active?.abort();active=null;loading(false);};
  el('back').onclick=back;
  video.onplay=()=>{el('tap').hidden=true;};
  video.onerror=()=>{el('tap').textContent='Dein Browser kann den Film nicht abspielen. Über „Film speichern“ kannst du ihn herunterladen.';el('tap').hidden=false;};
  window.addEventListener('hashchange',()=>location.reload());
+ await greeting();
 })();
